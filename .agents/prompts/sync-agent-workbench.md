@@ -23,9 +23,9 @@ Reading files, generating or updating allowed local artifacts, removing exact st
 
 Interpret the user's request and select one mode:
 
-- **full sync**: update managed guide, thin entrypoints, OpenCode config, Codex config, portable prompts, portable skills, create missing project/config files, and update the `.agent-workbench.lock.json` provenance ledger for the scopes actually reconciled.
-- **guide-only sync**: update only `AI_AGENT_GUIDE.md` and create `.agent-workbench.yaml` if missing.
-- **entrypoints-only sync**: update only `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, `opencode.json`, and `.codex/config.toml`.
+- **full sync**: update managed guide, thin entrypoints, OpenCode config, Codex config, platform routing bindings, portable prompts, portable skills, create missing project/config files, and update the `.agent-workbench.lock.json` provenance ledger for the scopes actually reconciled.
+- **guide-only sync**: update only `AI_AGENT_GUIDE.md` and create `.agent-workbench.yaml` if missing. Because the guide routes by tier only, report any platform routing binding for an enabled target that is missing or differs from its template.
+- **entrypoints-only sync**: update only `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, `opencode.json`, `.codex/config.toml`, and the platform routing bindings.
 - **portable-workflows sync**: update only managed `.agents/prompts/`, `.agents/skills/`, and selected `.claude/skills/` discovery-mirror artifacts.
 - **audit-only mode**: inspect and report; do not modify files.
 - **repair missing files**: create or repair missing/malformed instruction/config files while preserving manual content.
@@ -51,6 +51,8 @@ If the user does not specify a mode, use **full sync**. If the user asks to inst
   - `GEMINI.md`
   - `opencode.json`
   - `.codex/config.toml`
+  - `.codex/agent-routing.md` when `targets.codex: true`
+  - `.claude/rules/agent-routing.md`, and `.claude/agents/<name>.md` for each registered `templates/claude-agents/<name>.md.tpl`, when `targets.claude: true`
   - `.agent-workbench.yaml`
   - `.agent-workbench.lock.json`
   - `.agents/prompts/<registered-prompt>.md`
@@ -119,7 +121,7 @@ The `workspace-config` module identifier and orphan-branch layout are retired. T
    - `manifest.yaml`
    - selected `profiles/*.yaml`
    - selected `guide/**/*.md`
-   - `templates/*.tpl`
+   - registered `templates`, including every `*.md.tpl` file in the registered `claude_tier_agents` directory
    - registered `portable_prompts` and `portable_skills` from `manifest.yaml`
 
 ## Provenance ledger and removal detection
@@ -128,7 +130,7 @@ The `workspace-config` module identifier and orphan-branch layout are retired. T
 
 `.agent-workbench.lock.json` is an agent-owned provenance/baseline ledger. It records what the last successful sync actually installed for each scope so later syncs can detect removed, deselected, locally edited, or migrated artifacts. It is shared project configuration and should be tracked in normal repository history with the managed files it describes.
 
-Minimum lockfile shape:
+Lockfile shape:
 
 ```json
 {
@@ -181,7 +183,32 @@ Minimum lockfile shape:
 }
 ```
 
-Artifact records should include all generated files in a skill folder (`scripts/`, `references/`, `assets/`) through `resourceManifest`. Record a Claude discovery mirror as another `portable_skills` artifact with the same `sourcePath` and a `.claude/skills/<name>/...` output path. `manifestDigest` should cover the resolved manifest and selected profile enough to explain why the desired artifact set changed.
+### Ledger record conventions
+
+Write the ledger deterministically so every agent records the same sync the same way:
+
+- Write UTF-8 JSON without a byte order mark, indented by two spaces, with LF line endings, unescaped non-ASCII characters, and one trailing newline. Use only the top-level fields shown above, in that order.
+- `source.repo` and `source.branch` copy `.agent-workbench.yaml`. `source.requestedRef` is the ref the user asked this sync to use: `source.branch` unless the user named another ref. `manifestDigest` is the `sha256:` checksum of the resolved `manifest.yaml` bytes, and `targets` copies the `targets` of `.agent-workbench.yaml`.
+- `scopes` holds one entry per scope that has a baseline, in the order `guide`, `entrypoints`, `portable_prompts`, `portable_skills`. A sync updates only the entries of the scopes it reconciled.
+- Timestamps are UTC `YYYY-MM-DDTHH:MM:SSZ`. One sync writes one timestamp to `generatedAt` and to every `lastReconciledAt` it updates.
+- Give every managed record these fields in this order: `id`, `kind`, `scope`, `name`, `sourcePath`, `outputPath`, `sourceChecksum`, `lastAppliedOutputChecksum`, `resourceManifest`, `markerVersion`, `profile` (the selected profile), and `managed` (`true`).
+- `sourceChecksum` is the `sha256:` checksum of the file at `sourcePath` in the resolved source; `lastAppliedOutputChecksum` is that of the output after the sync.
+- `entrypoint` records cover `CLAUDE.md`, `AGENTS.md`, and `GEMINI.md`; `vendor_config` records cover `opencode.json` and `.codex/config.toml`. `AI_AGENT_PROJECT.md` and `.agent-workbench.yaml` get no record.
+
+| Kind | Scope | `id` | `name` | `sourcePath` | `markerVersion` |
+| --- | --- | --- | --- | --- | --- |
+| `guide` | `guide` | `guide:AI_AGENT_GUIDE.md` | `AI_AGENT_GUIDE.md` | `templates/AI_AGENT_GUIDE.md.tpl` | `agent-workbench: managed` |
+| `entrypoint` | `entrypoints` | `entrypoint:<output path>` | output path | its template | `none` |
+| `vendor_config` | `entrypoints` | `vendor_config:<output path>` | output path | its template | `none` |
+| `platform_binding` | `entrypoints` | `platform_binding:<output path>` | output path | its template | `agent-workbench: managed platform-binding` |
+| `portable_prompt` | `portable_prompts` | `portable_prompt:<name>` | registered name | registered path | `agent-workbench: managed portable-prompt` |
+| `portable_skill` | `portable_skills` | `portable_skill:<name>`, or `portable_skill:<name>:claude` for the `.claude/skills/` mirror | registered name | registered `SKILL.md` path | `agent-workbench: managed portable-skill` |
+
+- `resourceManifest` lists every other file in a registered skill directory (`scripts/`, `references/`, `assets/`), sorted by `path` in byte order, as `path`, `sourceChecksum`, and `lastAppliedOutputChecksum`. For the guide it lists every selected module in resolved order as `sourcePath` and `sourceChecksum`. It is empty for the other kinds.
+- Order managed records by scope (`guide`, `entrypoints`, `portable_prompts`, `portable_skills`), then by `outputPath` in byte order.
+- A record whose artifact stays on disk without being regenerated, such as a deselected target, a kept removal, or a `managed: false` record, stays unchanged after the managed records. Only a confirmed deletion drops a record.
+- A new `retainedRemovals` entry has `id`, `outputPath`, `status`, `recordedAt`, and `reason`, in this order; keep existing entries as they are.
+- When a sync reconciles a scope, rewrite that scope's records in this form, matching existing records by `outputPath`, so ledgers written by earlier syncs converge.
 
 ### Legacy capability metadata migration
 
@@ -190,12 +217,12 @@ Schema version 1 ledgers may contain a `vendor_adapters` scope and per-artifact 
 During a full sync, portable-workflows sync, or lockfile repair:
 
 1. Match legacy records to current registered prompts and skills by normalized `sourcePath` and `outputPath`.
-2. Preserve unrelated artifact records, pre-migration timestamps, local-edit evidence, and `retainedRemovals`. Portable-workflow checksums and resource manifests are replaced only with verified current provenance in step 5.
+2. Preserve unrelated artifact records, pre-migration timestamps, and `retainedRemovals`. Portable-workflow checksums and resource manifests are replaced only with verified current provenance in step 5.
 3. Move managed Claude skill records into the `portable_skills` scope and use the canonical skill path as their source.
 4. Reconcile the registered prompt and skill files first. Then, when available, run `skills/sync-agent-workbench/scripts/migrate_lockfile.rb` with the resolved workbench manifest, consumer root, expected source repo/branch/requested ref, real manifest digest, resolved commit, and reconciliation timestamp. The expected source identity must match the v1 ledger; otherwise stop with source changed / migration required. Write to a new sibling temporary path, never over the live ledger.
 5. The migration must verify current source/output bytes, reject destinations outside the exact registered portable-workflow paths, recompute workflow checksums and resource manifests, and preserve unrelated artifact records and retained evidence. A stale generated adapter is not valid v2 provenance.
 6. Drop the obsolete `vendor_adapters` scope and `capability`/`vendor` fields only after the affected portable workflow scope reconciles successfully.
-7. Inspect and parse the candidate, finish any other active-scope updates, and only then atomically replace the live ledger with schema version 2. Do not delete an unmatched or duplicate legacy artifact; classify it with the normal removal rules and request any required decision.
+7. Inspect and parse the candidate, finish any other active-scope updates, and only then atomically replace the live ledger with schema version 2. The candidate is intermediate: before it replaces the live ledger, bring its envelope and the records of every scope this sync reconciled into the **Ledger record conventions** form, which adds `markerVersion` and drops other fields, and leave other records as preserved. Do not delete an unmatched or duplicate legacy artifact; classify it with the normal removal rules and request any required decision.
 
 ### Active scopes and baseline advancement
 
@@ -203,7 +230,7 @@ Advance only the scopes actually reconciled by the selected mode:
 
 - full sync: all selected scopes.
 - guide-only sync: `guide` only.
-- entrypoints-only sync: `entrypoints` and vendor config only.
+- entrypoints-only sync: `entrypoints`, vendor config, and platform routing bindings only.
 - portable-workflows sync: `portable_prompts` and `portable_skills`, including the Claude discovery mirror when selected.
 - repair missing files: only repaired scopes and artifacts.
 
@@ -219,6 +246,8 @@ Deletion candidates must normalize to repository-relative paths and stay inside 
 - `GEMINI.md`
 - `opencode.json`
 - `.codex/config.toml`
+- `.codex/agent-routing.md` when generated by the Codex target
+- `.claude/rules/agent-routing.md`, and `.claude/agents/<name>.md` for each registered `templates/claude-agents/<name>.md.tpl`, when generated by the Claude target
 - `.agents/prompts/<registered-prompt>.md`
 - `.agents/skills/<registered-skill>/**`
 - `.claude/skills/<registered-skill>/**` when generated by the Claude target
@@ -267,7 +296,7 @@ Rewrite `.agent-workbench.lock.json` only after all selected writes/deletes comp
 3. Load `manifest.yaml`.
 4. Resolve the selected profile from `profiles/<profile>.yaml`.
 5. If a profile has `extends`, load the parent profile first.
-6. Concatenate modules in this order:
+6. Build the ordered module list:
    - parent profile modules
    - child profile modules
    - explicit `modules:` listed in `.agent-workbench.yaml` that are not already included
@@ -291,11 +320,11 @@ manual-edits: preserve-marked-sections-only
 
 Rules:
 
-- Compose the body from the selected guide modules.
+- Compose the body from the selected guide modules in resolved order: strip leading and trailing whitespace from each module file, and join the results with `\n\n---\n\n` (a blank line, a `---` line, and a blank line). Substitute that body literally for `{{modules}}` and add no newline after it, so the template's final newline is the file's only trailing newline. Leave `{{manual_blocks}}` empty when there are no manual blocks.
 - Preserve existing content inside every manual block exactly:
   - `<!-- agent-workbench:manual-begin -->`
   - `<!-- agent-workbench:manual-end -->`
-- Put preserved manual blocks near the top under a `## Preserved Manual Notes` heading, or leave them where the template indicates manual blocks.
+- When manual blocks exist, substitute this for `{{manual_blocks}}`: `## Preserved Manual Notes\n\n`, then every block in its current file order, each copied verbatim from its begin marker through its end marker, markers included, and followed by `\n\n`. The module body follows directly. If markers are unbalanced or nested, leave `AI_AGENT_GUIDE.md` unchanged, do not advance the `guide` scope, and report them.
 - Do not preserve unmarked manual edits in `AI_AGENT_GUIDE.md`; tell the user that only marked blocks are retained.
 - The result must be idempotent: running sync again with the same inputs should produce the same file.
 
@@ -356,6 +385,19 @@ If `.codex/config.toml` exists:
 - Add `project_doc_max_bytes = 65536` only if no `project_doc_max_bytes` setting exists.
 - Do not overwrite project-specific model, approval, sandbox, tool, or path settings.
 
+## Platform routing bindings
+
+`AI_AGENT_GUIDE.md` routes work by tier only. Each platform binding maps those tiers to one runtime's models, effort levels, and child mechanisms. Copy the registered binding templates byte for byte:
+
+- when `targets.claude: true`: `templates/claude.agent-routing.md.tpl` -> `.claude/rules/agent-routing.md`, and each `templates/claude-agents/<name>.md.tpl` -> `.claude/agents/<name>.md`
+- when `targets.codex: true`: `templates/codex.agent-routing.md.tpl` -> `.codex/agent-routing.md`
+
+Rules:
+
+- Treat `agent-workbench: managed platform-binding` as the overwrite marker. If a destination exists without it, report the conflict instead of overwriting the file.
+- Do not modify other files under `.claude/rules/` or `.claude/agents/`, `.claude/settings*.json`, or user-scope agents, rules, and settings.
+- Treat a binding whose target is disabled as **deselected by local config**; never delete it without explicit user confirmation.
+
 ## Portable prompts and skills
 
 For full sync and portable-workflows sync, copy the registered workflow artifacts from the workbench manifest into project-local vendor-neutral paths:
@@ -392,6 +434,7 @@ End with a concise diff-style summary:
 - Files updated.
 - Files intentionally left unchanged, especially `AI_AGENT_PROJECT.md`.
 - Manual blocks preserved.
+- Platform routing bindings generated, skipped, or left in conflict. If this sync created `.claude/rules/` or `.claude/agents/`, tell Claude Code users to start a new session so the binding and tier subagents load.
 - Portable prompts and skills synced or skipped.
 - Any parse errors, skipped modules, malformed lockfile issues, retained removals, or assumptions.
 - Git tracking status for managed paths, exact stale ignore entries removed, any legacy-branch migration findings, and whether `.agent-workbench.lock.json` was created or updated.
