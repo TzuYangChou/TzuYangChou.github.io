@@ -129,6 +129,11 @@ permalink: /fine-dining/
 - [Ephernité](2025-05-23-ephernite/)
 - [元紀](2025-05-27-yuen-ji/)
 - [斑泊(二訪)](2025-05-29-ban-bo-2nd/)
+- <span class="review-upcoming">Écru</span>
+- <span class="review-upcoming">Nabo ulv</span>
+- <span class="review-upcoming">EIKA</span>
+- <span class="review-upcoming">GEN by Matt Chen</span>
+- <span class="review-upcoming">L'Atelier par Yao</span>
 - [La Vie by Thomas Bühner](2025-12-25-la-vie-by-thomas-buhner/)
 
 ## 2026
