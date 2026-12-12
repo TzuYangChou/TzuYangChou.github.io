@@ -138,15 +138,13 @@ permalink: /fine-dining/
 
 ## 2026
 
-<!-- AUTO-FINE-DINING-REVIEWS:START -->
 - [鮨 嘉仁](2026-02-28-sushi-kajin/)
 - [元一](2026-05-01-motoichi/)
 - [斑泊(三訪)](2026-05-29-ban-bo-3rd/)
 - [aMaze 心宴](2026-07-28-amaze/)
-- [SATOブリアン](2026-09-16-sato-briand/)
-- [鮨 隆(五訪)](2026-10-10-sushi-ryu-5th/)
 - [YMS Restaurant 12](2026-11-06-restaurant-12/)
 
+<!-- AUTO-FINE-DINING-REVIEWS:START -->
 <!-- AUTO-FINE-DINING-REVIEWS:END -->
 
 ## 食記短評
@@ -162,6 +160,8 @@ permalink: /fine-dining/
 - [鮨 隆(四訪)](2025-05-30-sushi-ryu-4th/)
 - [Afterglo](2025-06-11-afterglo/)
 - [Salt & Stone](2026-02-10-salt-and-stone/)
+- [SATOブリアン](2026-09-16-sato-briand/)
+- [鮨 隆(五訪)](2026-10-10-sushi-ryu-5th/)
 
 ## 餐廳地圖
 
@@ -174,6 +174,7 @@ permalink: /fine-dining/
 ></div>
 
 {% assign map_asset_version = site.github.build_revision | default: 'vector-v1' %}
+
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@6.6.0/dist/maplibre-gl.css">
 <link rel="stylesheet" href="{{ '/assets/fine-dining/map.css' | relative_url }}?v={{ map_asset_version | uri_escape }}">
 
