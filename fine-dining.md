@@ -142,6 +142,7 @@ permalink: /fine-dining/
 - [鮨 嘉仁](2026-02-28-sushi-kajin/)
 - [元一](2026-05-01-motoichi/)
 - [斑泊(三訪)](2026-05-29-ban-bo-3rd/)
+- [aMaze 心宴](2026-07-28-amaze/)
 - [SATOブリアン](2026-09-16-sato-briand/)
 - [鮨 隆(五訪)](2026-10-10-sushi-ryu-5th/)
 
