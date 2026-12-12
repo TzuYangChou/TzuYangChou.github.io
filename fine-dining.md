@@ -139,6 +139,8 @@ permalink: /fine-dining/
 ## 2026
 
 <!-- AUTO-FINE-DINING-REVIEWS:START -->
+- [鮨 嘉仁](2026-02-28-sushi-kajin/)
+
 <!-- AUTO-FINE-DINING-REVIEWS:END -->
 
 ## 食記短評
