@@ -25,6 +25,15 @@
   font-family: var(--font-family, "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif);
 }
 
+/* Keep pin priorities inside the canvas, below popups and map controls. */
+.fine-dining-map .maplibregl-canvas-container {
+  isolation: isolate;
+}
+
+.fine-dining-map .maplibregl-popup {
+  z-index: 3; /* MapLibre positions corner controls at 2. */
+}
+
 .fine-dining-map .maplibregl-ctrl-group {
   overflow: hidden;
   border: 0;
