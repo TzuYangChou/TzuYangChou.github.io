@@ -145,6 +145,7 @@ permalink: /fine-dining/
 - [aMaze 心宴](2026-07-28-amaze/)
 - [SATOブリアン](2026-09-16-sato-briand/)
 - [鮨 隆(五訪)](2026-10-10-sushi-ryu-5th/)
+- [YMS Restaurant 12](2026-11-06-restaurant-12/)
 
 <!-- AUTO-FINE-DINING-REVIEWS:END -->
 
