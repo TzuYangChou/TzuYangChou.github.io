@@ -143,6 +143,7 @@ permalink: /fine-dining/
 - [元一](2026-05-01-motoichi/)
 - [斑泊(三訪)](2026-05-29-ban-bo-3rd/)
 - [SATOブリアン](2026-09-16-sato-briand/)
+- [鮨 隆(五訪)](2026-10-10-sushi-ryu-5th/)
 
 <!-- AUTO-FINE-DINING-REVIEWS:END -->
 
