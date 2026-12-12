@@ -780,6 +780,11 @@
         "date": "2025-05-30",
         "title": "鮨 隆(四訪)",
         "url": "/fine-dining/2025-05-30-sushi-ryu-4th/"
+      },
+      {
+        "date": "2026-10-10",
+        "title": "鮨 隆(五訪)",
+        "url": "/fine-dining/2026-10-10-sushi-ryu-5th/"
       }
     ]
   },
@@ -1251,6 +1256,11 @@
         "date": "2025-05-29",
         "title": "斑泊(二訪)",
         "url": "/fine-dining/2025-05-29-ban-bo-2nd/"
+      },
+      {
+        "date": "2026-05-29",
+        "title": "斑泊(三訪)",
+        "url": "/fine-dining/2026-05-29-ban-bo-3rd/"
       }
     ]
   },
@@ -1640,10 +1650,16 @@
     "googlePlaceId": "ChIJF9ZCfACpQjQRcUsfeBx3B9M",
     "pinIcon": "none",
     "pinColor": "blue",
-    "visits": []
+    "visits": [
+      {
+        "date": "2026-02-28",
+        "title": "鮨 嘉仁",
+        "url": "/fine-dining/2026-02-28-sushi-kajin/"
+      }
+    ]
   },
   {
-    "venueId": "yuan-yi",
+    "venueId": "motoichi",
     "title": "元一",
     "lat": 25.0398606,
     "lng": 121.5535161,
@@ -1651,7 +1667,13 @@
     "googlePlaceId": "ChIJQ0dAbbSrQjQRJOopCcOGS04",
     "pinIcon": "none",
     "pinColor": "blue",
-    "visits": []
+    "visits": [
+      {
+        "date": "2026-05-01",
+        "title": "元一",
+        "url": "/fine-dining/2026-05-01-motoichi/"
+      }
+    ]
   },
   {
     "venueId": "latelier-par-yao",
@@ -1718,5 +1740,56 @@
     "pinIcon": "none",
     "pinColor": "blue",
     "visits": []
+  },
+  {
+    "venueId": "amaze",
+    "title": "aMaze 心宴",
+    "lat": 25.0813372,
+    "lng": 121.5519913,
+    "googleMapsQuery": "aMaze心宴",
+    "googlePlaceId": "ChIJl7GwCgCtQjQR7YnBoPnBtzQ",
+    "pinIcon": "none",
+    "pinColor": "blue",
+    "visits": [
+      {
+        "date": "2026-07-28",
+        "title": "aMaze 心宴",
+        "url": "/fine-dining/2026-07-28-amaze/"
+      }
+    ]
+  },
+  {
+    "venueId": "sato-briand",
+    "title": "SATOブリアン",
+    "lat": 35.7046285,
+    "lng": 139.6342366,
+    "googleMapsQuery": "SATOブリアン 本店",
+    "googlePlaceId": "ChIJe96wj3C7JhUR37GV1j8Q8ts",
+    "pinIcon": "none",
+    "pinColor": "blue",
+    "visits": [
+      {
+        "date": "2026-09-16",
+        "title": "SATOブリアン",
+        "url": "/fine-dining/2026-09-16-sato-briand/"
+      }
+    ]
+  },
+  {
+    "venueId": "restaurant-12",
+    "title": "YMS Restaurant 12",
+    "lat": 25.1353001,
+    "lng": 121.547064,
+    "googleMapsQuery": "YMS onefifteen 初衣食午",
+    "googlePlaceId": "ChIJxbIpQwCtQjQRpaVXsC6mWxM",
+    "pinIcon": "none",
+    "pinColor": "blue",
+    "visits": [
+      {
+        "date": "2026-11-06",
+        "title": "YMS Restaurant 12",
+        "url": "/fine-dining/2026-11-06-restaurant-12/"
+      }
+    ]
   }
 ]
