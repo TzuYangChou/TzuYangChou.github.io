@@ -141,6 +141,7 @@ permalink: /fine-dining/
 <!-- AUTO-FINE-DINING-REVIEWS:START -->
 - [鮨 嘉仁](2026-02-28-sushi-kajin/)
 - [元一](2026-05-01-motoichi/)
+- [斑泊(三訪)](2026-05-29-ban-bo-3rd/)
 
 <!-- AUTO-FINE-DINING-REVIEWS:END -->
 
