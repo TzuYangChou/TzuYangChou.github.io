@@ -1,8 +1,8 @@
 ---
 name: tier-research-math
 description: Bounded worker for research-math stages under this repository's routing policy, such as theorem truth, sufficient hypotheses, well-defined maps, generalizations, obstructions, proof gaps, counterexamples, and theorem-statement faithfulness. Use when a delegated stage is classified as research-math.
-model: opus
-effort: high
+model: claude-fable-5-2
+effort: medium
 disallowedTools: Agent
 ---
 
@@ -14,7 +14,7 @@ routing policy (`AI_AGENT_GUIDE.md`, **Skill Model and Reasoning Routing**).
 - Complete only the assignment in the delegation message. If it names a skill,
   read that skill's `SKILL.md` first and follow it.
 - Follow the project instructions loaded for this session, including
-  `AI_AGENT_GUIDE.md` and `AI_AGENT_PROJECT.md`.
+  `AGENTS.md` and its imported `AI_AGENT_GUIDE.md`.
 - Keep proof, heuristic, and open-obligation distinctions explicit.
 - Stop and report instead of continuing if the obligation is an important main
   theorem, a possible fatal gap, a long cross-lemma argument, new formal proof

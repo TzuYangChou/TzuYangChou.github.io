@@ -62,7 +62,7 @@ such as `# Heading`, `- list item`, and `[link text](url)`.
 | `assets/css/custom.css`                 | Site-specific styling.                                                               |
 | `.github/workflows/jekyll-gh-pages.yml` | GitHub Actions deployment workflow.                                                  |
 | `.github/scripts/verify_no_agent_pages.rb` | Blocks deployment if agent or workspace files enter the generated site.            |
-| `AI_AGENT_PROJECT.md`                  | Project-specific instructions, commands, and maintenance constraints for agents.     |
+| `AGENTS.md`                             | Project-specific instructions, commands, and maintenance constraints for agents.     |
 | `.agents/`                             | Canonical portable prompts and skills; tracked on `main` but never published.         |
 | `.claude/skills/`                      | Generated Claude discovery mirror; tracked on `main` but never published.            |
 | `.vscode/tasks.json`                   | Shared local Jekyll task; tracked on `main` but never published.                       |
@@ -117,7 +117,7 @@ Good agent prompts are specific. Tell the agent:
 Example:
 
 ```text
-Read AI_AGENT_PROJECT.md and MAINTAINING.md first.
+Read AGENTS.md and MAINTAINING.md first.
 Update the Teaching page with this new course:
 [paste course information]
 Keep the existing style.
@@ -375,7 +375,6 @@ Avoid editing these unless the task specifically requires it:
 - `.github/workflows/jekyll-gh-pages.yml`
 - `.github/scripts/verify_no_agent_pages.rb`
 - `AI_AGENT_GUIDE.md`
-- `AI_AGENT_PROJECT.md`
 - `AGENTS.md`
 - `.agents/`
 - `.codex/`
@@ -469,7 +468,7 @@ Do not use destructive Git commands unless I explicitly approve them.
 ### Small content edit
 
 ```text
-Read MAINTAINING.md and AI_AGENT_PROJECT.md.
+Read MAINTAINING.md and AGENTS.md.
 Update [page/file] with [content].
 Keep the existing style.
 Do not edit _site/.
@@ -481,7 +480,7 @@ Report changed files and verification.
 ### Add a new review
 
 ```text
-Read MAINTAINING.md and AI_AGENT_PROJECT.md.
+Read MAINTAINING.md and AGENTS.md.
 Add a fine-dining review for [restaurant] on [date].
 Use the existing _reviews filename/frontmatter conventions.
 Put photos under assets/fine-dining/reviews/[date-slug]/.
